@@ -1,0 +1,105 @@
+title = "GeoPT Transolver stage0 meshground from-scratch"
+model_name = "Transolver"
+description = "Random init baseline vs finetune; same Plan-B data + single-step AR + CCD"
+version = "from_scratch_stage0_v0-2"
+
+assets_root = "./results/stage0_meshground_from_scratch/assets"
+
+[from_scratch.data]
+raw_root = "/essfs10/qianrui/data/stage0_random_drop_1k_meshground_a/raw_data"
+ready_root = "/Node10_nvme/iat2/geopt_cache/stage0_meshground_a/ready_data"
+test_scene_ids = ["stage0_0003", "stage0_0006"]
+target_mode = "dynamic_body"
+dynamic_sample_num = 1024
+frames_num = 211
+train_start = 0
+train_stop = 209
+test_rollout_start = 0
+test_rollout_stop = 209
+use_static_edges = true
+use_contact_load = true
+use_triangle_contact = false
+volume_strain_masked = false
+volume_strain_weight = 0.1
+project_ground = true
+rollout_context_mode = "gt_pin"
+scheduled_sampling = false
+
+[from_scratch.loss]
+enabled = ["acc", "pos", "strain", "ccd"]
+pos_mode = "relative"
+
+[from_scratch.loss.weights]
+acc = 0.40
+pos = 0.40
+strain = 0.10
+ccd = 0.40
+rollout = 0.0
+
+[from_scratch.loss.ccd]
+pos_weight = 1.0
+acc_weight = 1.0
+
+[from_scratch.metric]
+enabled = true
+rollout_steps = [210]
+drift_early_frame = 10
+full_mesh = false
+save_rollout_checkpoint = true
+checkpoint_criterion = "pos_rmse"
+checkpoint_prefer_rollout = true
+
+[from_scratch.train.batch]
+batch_size = 12
+gradient_accumulation_steps = 1
+
+[from_scratch.infra]
+gpu_ids = [4, 5, 6]
+
+[from_scratch.infra.dataloader]
+workers = 12
+prefetch_factor = 4
+pin_memory = true
+
+[from_scratch.hyperparameter]
+seed = 42
+lr = 1e-4
+lr_decay = 5
+epochs = 200
+weight_decay = 0.0
+eval_per_epoch = 5
+save_every_epochs = 5
+eval_batches = 50
+normalizer_batches = 50
+noise_sigma = 1e-3
+criterion = "mse l2"
+rollout_train_steps = 1
+ar_warmup_epochs = 0
+grad_clip_max_norm = 1.0
+
+[from_scratch.ar_strategy]
+dccl_enabled = false
+pushforward_enabled = false
+ar_decay_gamma = 0.9
+
+[from_scratch.data.sdf_rest]
+enabled = true
+grid_res = 128
+padding = 0.05
+normalize_phi = false
+phi_clip = 2.0
+allow_missing = false
+
+[from_scratch.transolver]
+space_dim = 3
+fun_dim = 24
+out_dim = 4
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured"
+act = "gelu"
+dropout = 0.0
+checkpoint = false

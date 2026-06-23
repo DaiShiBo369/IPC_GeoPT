@@ -1,0 +1,69 @@
+# Eval / GIF / compare — one config for all training versions.
+#
+# Val mesh list: pretrain.data.val_rules_path (geometry_dataset_factory val_small_rules.yaml)
+# filtered by pretrain.data.families. No manual geometry_ids needed.
+#
+# Pick checkpoint: set version below, or override at runtime:
+#   VERSION=pretrain_v6 DEVICE=cuda:0 bash scripts/pretrain/run_eval_vis.sh
+#   CHECKPOINT=/path/to.ckpt bash scripts/pretrain/run_eval_vis.sh
+#
+# Default (no CHECKPOINT): uses best_rollout@K80 when [pretrain.metric].checkpoint_prefer_rollout
+# is true and that file exists; otherwise best val_loss checkpoint.
+#
+# All 5 val families: clear families = [] (or list all five); auto expands one variant per family.
+# Single family: families = ["prism"] → results/prism/ only.
+
+title = "GeoPT pseudo-pretrain eval"
+model_name = "Transolver" 
+version = "pretrain_v1-7a"
+assets_root = "./results/pseudo_pretrain_dense_field/assets"
+
+[eval] 
+rollout_steps = 80
+train_style_rollout_steps = 1
+export_gif = true  # false = metrics only (skip export_gif.sh in run_eval_vis.sh)
+ 
+[pretrain.metric]
+enabled = true
+rollout_steps = [80]
+drift_early_frame = 10
+full_mesh = false  # match v1-4 fair eval; set true to align with training inline K80
+checkpoint_prefer_rollout = true  # FIXME *** *** 
+
+[pretrain.data]
+output_root = "/essfs10/qianrui/code/geometry_pretrain_factory/pseudo_data/output"
+split_mode = "factory"
+train_subdir = "pseudo_pretrain_dense_field"
+val_subdir = "pseudo_pretrain_val_dense_field"
+val_rules_path = "/essfs10/qianrui/code/geometry_dataset_factory/configs/val_small_rules.yaml"
+families = ["prism"]  # FIXME, ["prism"] *** ***
+point_sample_num = 1024  # FIXME, 1024 
+use_static_edges = true
+edge_knn_k = 6 
+ 
+[pretrain.hyperparameter]
+seed = 42 
+# Physical GPU indices (same as pseudo_pretrain_dense_field.toml); eval uses logical cuda:0.
+gpu_ids = [0] 
+
+[pretrain.transolver]
+space_dim = 3
+fun_dim = 22
+out_dim = 4  # FIXME *** *** 
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured"
+act = "gelu"
+dropout = 0.0
+checkpoint = false
+ 
+# Auto val: all prism meshes from val_rules_path (7 meshes × all rollouts by default).
+# Optional: rollout_ids = [0] for rollout_000 only; rollout_ids = [] → all.
+[[variants]]
+split = "val"
+auto = true
+
+ 

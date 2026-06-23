@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+"${PYTHON:-python}" run.py \
+  --task IPC \
+  --loader IPC \
+  --data_path data_ipc/dev/processed_11d/cybertetic_hands_affine_parts_selfcontact_210f \
+  --gpu "${GPU:-0}" \
+  --lr 0.001 \
+  --weight_decay 0.00001 \
+  --pct_start 0.3 \
+  --optimizer AdamW \
+  --scheduler OneCycleLR \
+  --step_size 100 \
+  --gamma 0.5 \
+  --space_dim 3 \
+  --fun_dim 11 \
+  --out_dim 3 \
+  --geotype unstructured \
+  --model Transolver \
+  --n_hidden 256 \
+  --n_layers 8 \
+  --n_heads 8 \
+  --act gelu \
+  --mlp_ratio 2 \
+  --dropout 0.0 \
+  --checkpoint 0 \
+  --slice_num 32 \
+  --batch-size 4 \
+  --num_points 28294 \
+  --full_mesh_batch_size 1 \
+  --ntrain 180 \
+  --ntest 29 \
+  --epochs 20 \
+  --eval 0 \
+  --normalize 1 \
+  --vis_num 0 \
+  --finetune 0 \
+  --save_name ipc_geopt_from_scratch

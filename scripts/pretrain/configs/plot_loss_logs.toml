@@ -1,0 +1,76 @@
+# Training log registry for plot_loss.sh — edit paths/labels here to compare runs.
+#
+# Usage:
+#   bash scripts/pretrain/plot_loss.sh              # all enabled series
+#   bash scripts/pretrain/plot_loss.sh --compare v1-4 v1-5
+#   bash scripts/pretrain/plot_loss.sh --list
+#   bash scripts/pretrain/plot_loss.sh --self /path/to.log --label v1-4
+
+title = "GeoPT pseudo-pretrain loss compare"
+default_out_dir = "./results/pseudo_pretrain_dense_field/assets/eval"
+
+[[series]]
+label = "v1-1"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-1.log"
+enabled = false
+
+[[series]]
+label = "v1-2"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-2.log"
+enabled = false
+
+[[series]]
+label = "v1-3"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-3.log"
+enabled = false
+
+[[series]]
+label = "v1-4"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-4.log"
+enabled = false
+
+[[series]]
+label = "v1-5"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-5.log"
+enabled = false
+
+[[series]]
+label = "v1-6a"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-6a.log"
+enabled = false
+
+[[series]]
+label = "v1-6b"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-6b.log"
+enabled = false
+
+[[series]]
+label = "v1-6c"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-6c.log"
+enabled = false
+
+[[series]]
+label = "v1-6d"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-6d.log"
+enabled = false
+
+[[series]]
+label = "v1-7a"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1-6a.log"
+enabled = true
+
+[[series]]
+label = "v5"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v5.log"
+enabled = true
+
+[[series]]
+label = "v6"
+path = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v6.log"
+enabled = false
+
+# Optional external baseline (enable when log exists):
+# [[series]]
+# label = "Unisoma v1"
+# path = "/essfs10/qianrui/code/Unisoma/root_folder/pseudo_pretrain_dense_field/assets/logs/pretrain_pretrain_v1.log"
+# enabled = false

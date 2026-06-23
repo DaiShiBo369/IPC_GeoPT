@@ -1,0 +1,99 @@
+title = "GeoPT Transolver pseudo-pretrain (Unisoma parity)" 
+model_name = "Transolver" 
+# description = "v1-5: DCCL soft blend + Pushforward/NOG + AR K=8" 
+# version = "pretrain_v1-5"
+# description = "v1-6b: Pushforward/NOG + AR K=3, use Temporal Accumulation Loss" 
+# description = "v1-6c: Pushforward/NOG + AR K=2, strain k>0 only" 
+description = "v1-7a: half precision test"  
+version = "pretrain_v1-7a"  
+
+assets_root = "./results/pseudo_pretrain_dense_field/assets" 
+
+[pretrain.data] 
+output_root = "/essfs10/qianrui/code/geometry_pretrain_factory/pseudo_data/output"
+split_mode = "factory"
+train_subdir = "pseudo_pretrain_dense_field"
+val_subdir = "pseudo_pretrain_val_dense_field"
+val_rules_path = "/essfs10/qianrui/code/geometry_dataset_factory/configs/val_small_rules.yaml"
+families = ["prism"]
+point_sample_num = 720 
+use_static_edges = true 
+edge_knn_k = 6  
+ 
+[pretrain.loss]
+enabled = ["acc", "pos", "strain"]  # FXIME, ["acc", "pos", "strain", "rollout"]
+# Position one-step loss mode (same as stage0 meshground):
+#   "relative" — MSE of (pred-gt) / ||x_{t+1}-x_t||  (scale-invariant motion)
+#   "absolute" — MSE of (pred-gt) / max(||Δx_gt||, abs_floor)
+#   "hybrid"   — relative + abs_weight * absolute
+pos_mode = "relative"
+pos_rel_eps = 1e-6
+pos_abs_floor = 1.0 
+pos_abs_weight = 1.0 
+
+[pretrain.loss.weights]
+acc = 0.4 
+pos = 0.4 
+strain = 0.2  # FIXME
+rollout = 0.1  
+edge = 0.0 
+ 
+[pretrain.metric]
+enabled = true
+rollout_steps = [80]
+drift_early_frame = 10
+full_mesh = true
+val_only = true
+eval_config = "scripts/pretrain/configs/pseudo_pretrain_eval.toml"
+save_rollout_checkpoint = true
+checkpoint_criterion = "pos_rmse"   # or "drift_ratio"
+checkpoint_prefer_rollout = true
+
+[pretrain.hyperparameter]
+# Numeric precision: "full" (fp32), "bf16", or "fp16" (alias "f16").
+precision = "fp16"
+seed = 42
+lr = 3e-4
+lr_decay = 5 
+epochs = 250
+weight_decay = 0.0 
+batch_size = 2
+eval_per_epoch = 5 
+save_every_epochs = 5 
+eval_batches = 100
+normalizer_batches = 300
+dataloader_workers = 4
+pin_memory = true
+noise_sigma = 1e-3
+gpu_ids = [2]  # FIXME *** *** 
+criterion = "mse l2" 
+rollout_train_steps = 1  # FIXME *** *** 
+ar_warmup_epochs = 75 
+ 
+# DCCL: blend GT/pred on pos+vel for next-step input (alpha 1→0).
+# Pushforward: first N AR steps are no_grad forward-only; supervise remaining steps.
+[pretrain.ar_strategy] 
+dccl_enabled = false  # FIXME *** ***    
+dccl_alpha_start = 1.0
+dccl_alpha_end = 0.1
+dccl_anneal_start_epoch = 75   # align with ar_warmup_epochs
+dccl_anneal_epochs = 100 
+pushforward_enabled = false 
+pushforward_steps = 1  # auto = floor(rollout_train_steps / 2)
+# Temporal accumulation: weight AR step j by gamma^j (normalized). 1.0 = uniform mean.
+ar_decay_gamma = 0.9
+# ar_strain_k0_only = true
+ 
+[pretrain.transolver]
+space_dim = 3
+fun_dim = 22
+out_dim = 4
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured" 
+act = "gelu" 
+dropout = 0.0 
+checkpoint = false 

@@ -1,0 +1,79 @@
+# =============================================================================
+# GeoPT stage0 meshground — finetune eval / metrics / GIF
+# =============================================================================
+# Run full pipeline:
+#   DEVICE=cuda:0 bash scripts/finetune/stage0/run_eval_vis.sh
+# Partial runs:
+#   bash scripts/finetune/stage0/run_eval_vis.sh --skip-vis
+#   bash scripts/finetune/stage0/run_eval_vis.sh --skip-eval --viz-mode target
+# Override checkpoint:
+#   VERSION=finetune_stage0_v0-1 CHECKPOINT=/path/to.pt DEVICE=cuda:0 bash ...
+# =============================================================================
+
+title = "GeoPT stage0 finetune eval"
+model_name = "Transolver"
+version = "finetune_stage0_v0-1"
+assets_root = "./results/stage0_meshground/assets"
+
+# ---- Pipeline (run_eval_vis.sh order: loss → metrics → summary → GIF) ----
+[eval]
+rollout_steps = 210
+train_style_rollout_steps = 1
+export_gif = true
+
+[eval.loss_curve]
+enabled = true
+scale = "log10" # linear | log10  (log10: y-axis ticks 10^n, e.g. 10^2, 10^-1)
+
+[eval.viz]
+mode = "scene"  # scene = full scene + GT context; target = zoom on target body
+track_camera = "scene"
+margin = 0.12
+point_size = 0.5
+context_point_size = 0.1
+
+# ---- Test scenes (auto-expand from ready_root + test_scene_ids) ----
+[[variants]]
+auto = true
+
+# ---- Metrics ----
+[finetune.metric]
+enabled = true
+rollout_steps = [210]
+drift_early_frame = 10
+full_mesh = false
+
+# ---- Data / IPC ----
+[finetune.data]
+raw_root = "/essfs10/qianrui/data/stage0_random_drop_1k_meshground_a/raw_data"
+ready_root = "/Node10_nvme/iat2/geopt_cache/stage0_meshground_a/ready_data"
+test_scene_ids = ["stage0_0001", "stage0_0003", "stage0_0006"]
+target_mode = "dynamic_body"
+dynamic_sample_num = 1024
+use_static_edges = true
+use_contact_load = true
+use_triangle_contact = false
+project_ground = true
+rollout_context_mode = "gt_pin"
+
+# ---- Training hyperparameters (eval dataloader / AR steps) ----
+[finetune.hyperparameter]
+seed = 42
+gpu_ids = [0]
+rollout_train_steps = 1
+criterion = "mse l2"
+
+# ---- Model (must match training config) ----
+[finetune.transolver]
+space_dim = 3
+fun_dim = 24
+out_dim = 4
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured"
+act = "gelu"
+dropout = 0.0
+checkpoint = false

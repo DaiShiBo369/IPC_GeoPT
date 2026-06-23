@@ -1,0 +1,107 @@
+title = "GeoPT Transolver stage0 meshground finetune"
+model_name = "Transolver"
+description = "IPC stage0 cloth+volume finetune: single-step AR + relative pos + ground CCD"
+version = "finetune_stage0_v0-1"
+
+assets_root = "./results/stage0_meshground/assets"
+
+init_checkpoint = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/checkpoints/pretrain_v2-1/Transolver_pretrain_best_pretrain_v2-1.pt"
+
+[finetune.data]
+raw_root = "/essfs10/qianrui/data/stage0_random_drop_1k_meshground_a/raw_data"
+ready_root = "/Node10_nvme/iat2/geopt_cache/stage0_meshground_a/ready_data"
+test_scene_ids = ["stage0_0003", "stage0_0006"]
+target_mode = "dynamic_body"
+dynamic_sample_num = 1024
+frames_num = 211
+train_start = 0
+train_stop = 209
+test_rollout_start = 0 
+test_rollout_stop = 209
+use_static_edges = true
+use_contact_load = true
+use_triangle_contact = false
+volume_strain_masked = false
+volume_strain_weight = 0.1
+project_ground = true
+rollout_context_mode = "gt_pin"
+scheduled_sampling = false
+
+[finetune.loss]
+enabled = ["acc", "pos", "strain", "ccd"]
+pos_mode = "relative"
+
+[finetune.loss.weights]
+acc = 0.50
+pos = 0.50
+strain = 0.10
+ccd = 0.50
+rollout = 0.0
+
+[finetune.loss.ccd]
+pos_weight = 1.0
+acc_weight = 1.0
+
+[finetune.metric]
+enabled = true
+rollout_steps = [210]
+drift_early_frame = 10
+full_mesh = false
+save_rollout_checkpoint = true
+checkpoint_criterion = "pos_rmse"
+checkpoint_prefer_rollout = true
+
+[finetune.train.batch]
+batch_size = 12
+gradient_accumulation_steps = 1
+
+[finetune.infra]
+gpu_ids = [0, 4, 5, 6]
+
+[finetune.infra.dataloader]
+workers = 12
+prefetch_factor = 4
+pin_memory = true
+
+[finetune.hyperparameter]
+seed = 42
+lr = 1e-4
+lr_decay = 5
+epochs = 200
+weight_decay = 0.0
+eval_per_epoch = 5
+save_every_epochs = 5
+eval_batches = 50
+normalizer_batches = 50
+noise_sigma = 1e-3
+criterion = "mse l2"
+rollout_train_steps = 1
+ar_warmup_epochs = 0
+grad_clip_max_norm = 1.0
+
+[finetune.ar_strategy]
+dccl_enabled = false
+pushforward_enabled = false
+ar_decay_gamma = 0.9
+
+[finetune.data.sdf_rest]
+enabled = true
+grid_res = 128
+padding = 0.05
+normalize_phi = false
+phi_clip = 2.0
+allow_missing = false
+
+[finetune.transolver]
+space_dim = 3
+fun_dim = 24
+out_dim = 4
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured"
+act = "gelu"
+dropout = 0.0
+checkpoint = false

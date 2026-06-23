@@ -1,0 +1,92 @@
+title = "GeoPT stage0 meshground finetune smoke"
+model_name = "Transolver"
+version = "finetune_stage0_smoke"
+
+assets_root = "./results/stage0_meshground/assets"
+
+init_checkpoint = "/essfs10/qianrui/code/GeoPT/results/pseudo_pretrain_dense_field/assets/checkpoints/pretrain_v2-1/Transolver_pretrain_best_pretrain_v2-1.pt"
+
+[finetune.data.paths]
+raw_root = "/essfs10/qianrui/data/stage0_random_drop_1k_meshground_a/raw_data"
+ready_root = "/Node10_nvme/iat2/geopt_cache/stage0_meshground_a/ready_data"
+
+[finetune.data.split]
+test_scene_ids = ["stage0_0003", "stage0_0006"]
+train_start = 0
+train_stop = 209
+
+[finetune.data.scene]
+use_static_edges = true
+use_contact_load = true
+use_triangle_contact = false
+project_ground = true
+scheduled_sampling = false
+
+[finetune.data.target]
+target_mode = "dynamic_body"
+volume_strain_masked = false
+volume_strain_weight = 0.1
+
+[finetune.loss]
+enabled = ["acc", "pos", "strain", "ccd"]
+pos_mode = "relative"
+
+[finetune.loss.weights]
+acc = 0.40
+pos = 0.40
+strain = 0.10
+ccd = 0.40
+
+[finetune.loss.ccd]
+pos_weight = 1.0
+acc_weight = 1.0
+
+[finetune.metric]
+enabled = false
+
+[finetune.train.optimizer]
+seed = 42
+lr = 3e-4
+lr_decay = 5
+weight_decay = 0.0
+criterion = "mse l2"
+noise_sigma = 1e-3
+
+[finetune.train.batch]
+batch_size = 1
+
+[finetune.train.schedule]
+epochs = 2
+eval_per_epoch = 1
+save_every_epochs = 1
+eval_batches = 4
+normalizer_batches = 20
+
+[finetune.train.ar]
+rollout_train_steps = 1
+ar_warmup_epochs = 0
+
+[finetune.ar_strategy]
+dccl_enabled = false
+pushforward_enabled = false
+
+[finetune.infra]
+gpu_ids = [0]
+
+[finetune.infra.dataloader]
+workers = 0
+pin_memory = true
+
+[finetune.transolver]
+space_dim = 3
+fun_dim = 24
+out_dim = 4
+n_hidden = 256
+n_layers = 8
+n_heads = 8
+mlp_ratio = 2
+slice_num = 32
+geotype = "unstructured"
+act = "gelu"
+dropout = 0.0
+checkpoint = false
